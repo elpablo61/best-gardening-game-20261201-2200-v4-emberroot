@@ -1,5 +1,7 @@
 // Emberroot Hollow — a gardening game for make.fun (Node 22, stdlib only).
-// The game is this directory's game/ folder: plain static files a desktop
+// How to play: 60 days across 4 seasons; 5 beds x 8 plots; 8 crops to
+// plant, water and harvest before the season turns. The game is this
+// directory's game/ folder: plain static files a desktop
 // browser loads offline (game/index.html and its ES modules, no library,
 // no network request). This program hands it in: it copies game/ and
 // screenshots/ from beside this file to /output and writes
@@ -17,6 +19,13 @@ import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-g
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Guard: without game/ there is nothing to hand in; refuse loudly instead
+// of copying an empty entry (exit code 1, no dossier.json written).
+if (!existsSync(join(here, 'game'))) {
+  console.error('main.ts: game/ is missing beside main.ts — nothing to hand in');
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
